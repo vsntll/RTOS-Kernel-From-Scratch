@@ -1,5 +1,7 @@
 # RTOS Kernel From Scratch
 
+Project page: [vsntll.github.io/p/rtos-kernel](https://vsntll.github.io/p/rtos-kernel/)
+
 ## What this is
 
 A preemptive, priority-based RTOS kernel written in C, running entirely as
