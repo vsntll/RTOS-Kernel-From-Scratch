@@ -22,3 +22,8 @@ __pycache__/
 # downloaded by ultralytics on first run into whatever the CWD was, not
 # something to check in
 *.pt
+
+# design notes, local only
+/PRODUCT.md
+/DESIGN.md
+/.impeccable/
