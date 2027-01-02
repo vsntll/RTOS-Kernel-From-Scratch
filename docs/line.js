@@ -56,3 +56,65 @@ function layout() {
   place(0);
 }
 
+function addTrain(s, t) {
+  const { tw, th, small } = geo, g = svg("g", { class: "train" });
+  const body = svg("rect", { class: "body", x: -tw / 2, y: -th / 2, width: tw, height: th });
+  g.append(body, svg("text", { class: "id", x: -tw / 2 + 10, y: small ? 6 : 8 }, t.id),
+    svg("text", { class: "label", x: -tw / 2 + 34, y: 5 }, small ? "" : t.label), // a phone has room for the letter and priority only
+    svg("text", { class: "prio", x: tw / 2 - 9, y: 5, "text-anchor": "end" }));
+  s.append(g);
+  trains[t.id] = { g, at: null, prio: g.lastChild, zone: null };
+}
+
+const readySlot = (i) => [geo.r - geo.bend - geo.tw / 2 - i * (geo.tw + 10), geo.up];
+const blockedSlot = (i) => [(geo.small ? geo.sl + geo.sbend : geo.sl + geo.sbend + 40) + geo.tw / 2 + i * (geo.tw + 10), geo.down];
+
+// Trains follow the rails: back along the line and up into the loop, down onto the line, or round through the siding.
+function route(t, zone, to) {
+  const { l, r, sl, srr, sr, mid, up, down, cpu, bend, sbend, w, tw } = geo, from = trains[t.id].zone, here = trains[t.id].at ?? [-tw, mid];
+  const out = [here];
+  if (from === "running" && zone === "ready") out.push([l, mid], [l + bend, up]);
+  else if (from === "ready" && zone === "running") out.push([r - bend, up], [r, mid]);
+  else if (from === "ready" && zone === "blocked") out.push([r - bend, up], [r, mid], [sr, mid], [srr, down]);
+  else if (from === "running" && zone === "blocked") out.push([sr, mid], [srr, down]);
+  else if (from === "blocked") { out.push([sl + sbend, down], [sl, mid]); if (zone === "ready") out.push([l, mid], [l + bend, up]); }
+  else if (from === "ready" && zone === "done") out.push([r - bend, up], [r, mid]);
+  else if (!from && zone === "ready") out.push([l, mid], [l + bend, up]);
+  out.push(zone === "done" ? [w + tw, mid] : to);
+  return out;
+}
+
+let frame = 0;
+function place(ms) {
+  const q = { ready: kernel.queue(), blocked: kernel.tasks.filter((t) => t.state === "blocked") }, moves = []; // next to run stands at the front of the loop
+  for (const t of kernel.tasks) {
+    if (!trains[t.id]) addTrain(view.firstChild, t);
+    const tr = trains[t.id], to = t.state === "running" ? [geo.cpu, geo.mid] : t.state === "done" ? [geo.w + geo.tw, geo.mid] : t.state === "ready" ? readySlot(q.ready.indexOf(t)) : blockedSlot(q.blocked.indexOf(t));
+    const pts = tr.zone === t.state ? [tr.at, to] : route(t, t.state, to);
+    tr.zone = t.state;
+    tr.g.setAttribute("class", `train is-${t.state}${t.prio > t.base ? " is-lent" : ""}`);
+    tr.prio.textContent = geo.small ? t.prio : `prio ${t.prio}`;
+    const len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    moves.push({ tr, pts, len, total: len.reduce((a, b) => a + b, 0) });
+  }
+  view.firstChild.append(token);
+  token.style.display = kernel.mutex.used ? "" : "none";
+  const t0 = performance.now(), holder = kernel.mutex.holder;
+  cancelAnimationFrame(frame);
+  const draw = (now) => {
+    const p = ms ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1, e = 1 - (1 - p) ** 3;
+    for (const m of moves) {
+      let d = m.total * e, i = 0;
+      while (i < m.len.length - 1 && d > m.len[i]) d -= m.len[i++];
+      const k = m.len[i] ? Math.min(1, d / m.len[i]) : 1, [a, b] = [m.pts[i], m.pts[i + 1]];
+      m.tr.at = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      m.tr.g.setAttribute("transform", `translate(${m.tr.at[0].toFixed(1)} ${m.tr.at[1].toFixed(1)})`);
+    }
+    // The holder carries the mutex; when it is free it hangs beside the CPU.
+    const at = holder ? [trains[holder.id].at[0] - geo.tw / 2, trains[holder.id].at[1] - geo.th / 2] : [geo.cpu - geo.tw / 2 - 12, geo.mid + geo.th / 2 + 12];
+    token.setAttribute("transform", `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`);
+    if (p < 1) frame = requestAnimationFrame(draw);
+  };
+  draw(t0);
+}
+
