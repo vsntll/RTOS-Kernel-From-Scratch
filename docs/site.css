@@ -165,3 +165,57 @@ i.blocked { background: var(--hatch), var(--ground); }
 .jt-n { font-weight: 700; color: var(--ink-2); font-size: 0.95rem; }
 .jt-t { font-weight: 800; font-size: 1.2rem; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 
+/* ---------- parts 1-4: the line turns down the left side and each section is a stop ---------- */
+.tab-panel:not(#tab-overview) { position: relative; --spine: max(1.5rem, (100vw - 15px - 78rem) / 2); padding-bottom: 6rem; }
+.tab-panel:not(#tab-overview)::before { content: ""; position: absolute; left: var(--spine); top: 0; bottom: 0; width: var(--line-w); background: var(--red); }
+.runner { position: sticky; top: 55vh; display: block; height: 0; z-index: 1; margin-left: calc(var(--spine) - 8px); }
+.runner::before { content: ""; position: absolute; width: 30px; height: 56px; background: var(--ink); border: 4px solid var(--ground); }
+.tab-panel:not(#tab-overview) section { position: relative; padding-top: 5rem; }
+.tab-panel:not(#tab-overview) section > .wrap { padding-left: 6rem; }
+.tab-panel:not(#tab-overview) section.no-rule:first-of-type { padding-top: 4rem; }
+.no-rule h2 { font-size: clamp(2.3rem, 5vw, 4.25rem); }
+.section-head { position: relative; }
+.num { position: absolute; z-index: 2; left: calc(-6rem + var(--line-w) / 2); top: 0.1em; transform: translateX(-50%); min-width: 3rem; padding: 0.3rem 0.4rem 0.15rem; text-align: center; background: var(--ground); border: 4px solid var(--ink); font-weight: 900; line-height: 1.2; }
+.status-pill { display: inline-block; vertical-align: 0.35em; margin-left: 0.8rem; padding: 0.35rem 0.6rem 0.2rem; font-size: 0.9rem; font-weight: 800; letter-spacing: 0; line-height: 1.2; background: var(--ink); color: var(--ground); }
+.lede { font-size: 1.15rem; }
+.subnav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 1.75rem; font-weight: 700; }
+.subnav a { padding-block: 0.35rem; }
+
+.notes { margin-top: 2rem; border-top: 2px solid var(--ink); }
+.note { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.5rem 2.5rem; padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
+.note p { margin: 0; }
+.notes + p, .grid-2 + p, .stat-row + p, pre + p { margin-top: 1.75rem; }
+.tag, .col-head { font-weight: 800; font-size: 1.1rem; line-height: 1.3; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3.5rem; margin-top: 2rem; }
+.grid-2 > div { border-top: 2px solid var(--ink); padding-top: 1rem; min-width: 0; }
+.grid-2 ul { margin: 0.75rem 0 0; padding-left: 1.1rem; }
+.grid-2 li { margin-top: 0.4rem; }
+.grid-2 li::marker, .tests li::marker { color: var(--ink-2); }
+
+pre, .diagram { margin: 1.75rem 0 0; padding: 1.25rem 1.5rem; background: var(--night); color: var(--on-night); font: 400 0.92rem/1.6 var(--mono); overflow-x: auto; scrollbar-color: #4a5362 transparent; }
+.diagram { white-space: pre; }
+pre .dim, .diagram .dim { opacity: 1; color: var(--on-night-2); }
+.warm { color: var(--token); }
+
+.phases, .tests { list-style: none; margin: 2rem 0 0; padding: 0; }
+.phase { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.15rem 1.5rem; padding: 0.8rem 0 0.65rem; border-bottom: 1px solid var(--rule); }
+.phase .n { font-weight: 900; }
+.phase .t { font-weight: 700; }
+.phase .d { color: var(--ink-2); }
+.tests { counter-reset: t; }
+.test { padding: 0.9rem 0 0.75rem; border-bottom: 1px solid var(--rule); }
+.test > div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.15rem 2.5rem; }
+.test .name { font: 600 1rem/1.5 var(--mono); }
+
+.table-scroll { overflow-x: auto; margin-top: 2rem; }
+table { border-collapse: collapse; width: 100%; min-width: 42rem; }
+th { text-align: left; font-weight: 800; border-bottom: 2px solid var(--ink); padding: 0.5rem 1rem 0.4rem 0; }
+td { vertical-align: top; border-bottom: 1px solid var(--rule); padding: 0.8rem 1.5rem 0.65rem 0; line-height: 1.5; }
+.fn { width: 42%; }
+.fn code { background: none; padding: 0; font-weight: 600; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.5rem 2rem; margin-top: 2rem; }
+.stat { border-top: 2px solid var(--ink); padding-top: 0.8rem; }
+.sv { font-size: clamp(1.7rem, 2.8vw, 2.5rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; }
+.sl { color: var(--ink-2); line-height: 1.4; margin-top: 0.3rem; font-size: 0.98rem; }
+
