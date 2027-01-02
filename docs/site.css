@@ -1,0 +1,36 @@
+/* One line, in close-up. A relative of vsntll.github.io: same typeface, same red for embedded work, its own layout. */
+:root {
+  --ground: #ffffff; --ink: #111111; --ink-2: #454545; --rule: #d7d7d3; --tint: #f3f3f0;
+  --red: #d90f2e; --token: #ffc61a; --night: #0b0e13; --on-night: #eef0f2; --on-night-2: #b3bac4;
+  --rail: #111111;
+  --font: "Overpass", "Segoe UI", system-ui, sans-serif;
+  --mono: "Overpass Mono", ui-monospace, "Cascadia Mono", monospace;
+  --hatch: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 7px);
+  --line-w: 14px; --bar-h: 7rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #12161d; --ink: #eef0f2; --ink-2: #b9c0ca; --rule: #333b47; --tint: #1b212b; --rail: #eef0f2; --red: #de1435; color-scheme: dark;
+} }
+:root[data-theme="dark"] { --ground: #12161d; --ink: #eef0f2; --ink-2: #b9c0ca; --rule: #333b47; --tint: #1b212b; --rail: #eef0f2; --red: #de1435; color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--bar-h) + 1.5rem); -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.6 var(--font); font-feature-settings: "tnum" 1; accent-color: var(--red); }
+::selection { background: var(--token); color: #111; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+a { color: inherit; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.wrap { width: min(78rem, 100% - 3rem); margin-inline: auto; }
+h1, h2, h3 { font-weight: 900; line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.94; }
+h2 { font-size: clamp(1.9rem, 3.4vw, 3rem); }
+h3 { font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.02em; margin-top: 3.5rem; }
+p { margin: 1rem 0 0; max-width: 70ch; text-wrap: pretty; }
+code { font-family: var(--mono); font-size: 0.92em; overflow-wrap: anywhere; }
+p code, li code, td code { background: var(--tint); padding: 0.05em 0.25em; }
+.label { font-weight: 700; color: var(--ink-2); font-size: 0.95rem; margin-top: 0.9rem; }
+.dim { opacity: 0.65; }
+
