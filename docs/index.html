@@ -221,11 +221,12 @@
 
 <!-- ============================== TAB: RTOS KERNEL ============================== -->
 <div class="tab-panel" id="tab-kernel">
+  <span class="runner" aria-hidden="true"></span>
   <section class="no-rule">
-    <div class="wrap" style="padding-top:36px;">
-      <div class="label" style="margin-bottom:8px;">PART 1</div>
-      <h2 style="font-size:1.6rem;">RTOS Kernel</h2>
-      <p class="lede" style="margin-top:10px;">Task structs and stacks, a cooperative scheduler, preemption via timer interrupt,
+    <div class="wrap">
+      <h2>RTOS Kernel</h2>
+      <div class="label">PART 1</div>
+      <p class="lede">Task structs and stacks, a cooperative scheduler, preemption via timer interrupt,
       priority scheduling with the classic inversion bug (and the fix), and blocking
       synchronization primitives — host-native first, then a real Cortex-M4 port.</p>
       <div class="subnav">
@@ -256,7 +257,7 @@
             <div class="pc-marker" style="left:40%;" data-label="medium gives up, 40 ticks"></div>
           </div>
         </div>
-        <div class="pc-row" style="margin-bottom:6px;">
+        <div class="pc-row">
           <div class="pc-head">
             <span class="pc-title">WITH INHERITANCE</span>
             <span class="pc-result">high finished after 59 ticks</span>
@@ -268,7 +269,7 @@
           </div>
         </div>
         <div class="pc-axis"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100 ticks</span></div>
-        <div class="legend" style="margin-top:10px;">
+        <div class="legend">
           <span class="sw"><i class="ready"></i>LOW holds the mutex</span>
           <span class="sw"><i class="blocked"></i>HIGH blocked, waiting for it</span>
           <span class="sw"><i class="running"></i>HIGH runs and finishes</span>
@@ -304,8 +305,8 @@
                                     <span class="dim">|</span>
                               <span class="warm">SIGALRM</span> <span class="dim">(tick) forces preemption</span></div>
 
-      <h3 style="margin-top:36px;">Two build targets, one design</h3>
-      <p style="margin-bottom:0;">The context-switch code is also ported to real Cortex-M4 assembly and boots under QEMU (primary) and Renode (<code>rtos/arm/</code>) — deliberately a small proof that the design ports to real hardware, not a re-implementation of Phases 2–7 on top of it.</p>
+      <h3>Two build targets, one design</h3>
+      <p>The context-switch code is also ported to real Cortex-M4 assembly and boots under QEMU (primary) and Renode (<code>rtos/arm/</code>) — deliberately a small proof that the design ports to real hardware, not a re-implementation of Phases 2–7 on top of it.</p>
       <div class="grid-2">
         <div>
           <div class="col-head">Host-native — src/</div>
@@ -394,7 +395,7 @@
     <div class="wrap">
       <div class="section-head"><span class="num">§6</span><h2>Memory &amp; concurrency validation</h2></div>
       <p class="lede">Validated with AddressSanitizer + UndefinedBehaviorSanitizer rather than the "usual" Valgrind/ThreadSanitizer answer — for reasons, not by default:</p>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">Why not Valgrind</div>
           <p>Not installed in this project's environment, and no passwordless sudo to add it. AddressSanitizer catches the same leak/overflow/use-after-free class of bug — <code>test_stress.c</code>'s 600 create/destroy cycles are the main leak-check target. It doesn't fully support <code>makecontext</code>/<code>swapcontext</code>, by its own warning; no false positives were seen across many runs regardless.</p>
@@ -417,7 +418,7 @@ make test</pre>
     <div class="wrap">
       <div class="section-head"><span class="num">§7</span><h2>Field notes — Cortex-M4 port</h2></div>
       <p>Two bugs surfaced only under real hardware exception semantics, invisible host-native:</p>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">01 · Boot scratch stack undersized</div>
           <p>The first <code>PendSV</code> needs somewhere to "save" a nonexistent outgoing context before the first real task is picked. That scratch area was sized to the bare 16-word exception frame — exactly enough on paper, but it silently overflowed into the next static in <code>.bss</code>, corrupting <code>task_sp[1]</code> to 0 before it was ever read. Found by bisecting with a memory-mapped debug print over UART, not by guessing. Fixed by giving it real headroom (64 words).</p>
@@ -433,7 +434,7 @@ make test</pre>
   <section id="run">
     <div class="wrap">
       <div class="section-head"><span class="num">§8</span><h2>Run it</h2></div>
-      <p style="margin-bottom:20px;">Needs <code>gcc</code> + POSIX (<code>ucontext.h</code>, <code>setitimer</code>) — developed and tested on Linux/WSL. The Cortex-M4 port additionally needs <code>arm-none-eabi-gcc</code> and <a href="https://renode.io/">Renode</a> or <code>qemu-system-arm</code>.</p>
+      <p>Needs <code>gcc</code> + POSIX (<code>ucontext.h</code>, <code>setitimer</code>) — developed and tested on Linux/WSL. The Cortex-M4 port additionally needs <code>arm-none-eabi-gcc</code> and <a href="https://renode.io/">Renode</a> or <code>qemu-system-arm</code>.</p>
       <pre class="mono">git clone https://github.com/vsntll/RTOS-Kernel-From-Scratch.git
 cd RTOS-Kernel-From-Scratch/rtos
 make               <span class="dim"># builds the kernel, every test, every example</span>
