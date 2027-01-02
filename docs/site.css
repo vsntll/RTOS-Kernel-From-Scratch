@@ -219,3 +219,46 @@ td { vertical-align: top; border-bottom: 1px solid var(--rule); padding: 0.8rem 
 .sv { font-size: clamp(1.7rem, 2.8vw, 2.5rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; }
 .sl { color: var(--ink-2); line-height: 1.4; margin-top: 0.3rem; font-size: 0.98rem; }
 
+/* FIG. 2: both bars on one 0-100 tick scale */
+.pc-wrap, .stack-wrap { margin-top: 3rem; }
+.pc-row { margin-top: 1rem; }
+.pc-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; }
+.pc-title { font-weight: 800; }
+.pc-result { font-weight: 700; }
+.pc-track { position: relative; height: 2.75rem; margin-top: 0.4rem; background: var(--tint); }
+.pc-seg { position: absolute; inset-block: 0; }
+.pc-low { background: var(--ground); box-shadow: inset 0 0 0 2px var(--ink); }
+.pc-blocked { background: var(--hatch), var(--ground); }
+.pc-running { background: var(--red); }
+.pc-marker { position: absolute; inset-block: -4px; width: 4px; background: var(--ink); }
+.pc-marker::after { content: attr(data-label); position: absolute; left: 10px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: var(--ground); padding: 0.2rem 0.5rem 0.05rem; font-weight: 700; font-size: 0.9rem; }
+.pc-axis { position: relative; height: 1.5rem; margin-top: 0.4rem; font-size: 0.85rem; color: var(--ink-2); }
+.pc-axis span { position: absolute; transform: translateX(-50%); }
+.pc-axis span:nth-child(1) { left: 0%; transform: none; }
+.pc-axis span:nth-child(2) { left: 20%; }
+.pc-axis span:nth-child(3) { left: 40%; }
+.pc-axis span:nth-child(4) { left: 60%; }
+.pc-axis span:nth-child(5) { left: 80%; }
+.pc-axis span:last-child { right: 0; transform: none; }
+
+/* FIG. 3: red is this project's code */
+.stack-layer { padding: 0.85rem 1.25rem 0.7rem; border: 2px solid var(--ink); }
+.stack-layer.mine { background: var(--red); border-color: var(--red); color: #fff; }
+.mine code { background: none; }
+.stack-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; }
+.stack-name { font-weight: 800; font-size: 1.1rem; }
+.stack-badge { font-weight: 700; }
+.stack-arrow { line-height: 1.5; padding-left: 1.25rem; }
+.stack-legend i { background: var(--ground); box-shadow: inset 0 0 0 2px var(--ink); }
+.stack-legend i.mine { background: var(--red); box-shadow: none; }
+
+/* FIG. 4 */
+.fanin-wrap { display: grid; grid-template-columns: minmax(0, 15rem) 9rem minmax(0, 18rem); align-items: center; margin-top: 3rem; }
+.fanin-boards { display: grid; gap: 0.75rem; }
+.fanin-node { padding: 0.8rem 1rem 0.6rem; background: var(--red); color: #fff; }
+.fanin-node .pn-sub { color: inherit; }
+.fanin-node::before { display: none; }
+.fanin-node.pnode-hub { background: var(--ground); color: var(--ink); border: 4px solid var(--ink); }
+.fanin-svg { width: 100%; height: 100%; min-height: 12rem; }
+.fanin-line { fill: none; stroke: var(--rail); stroke-width: 6; vector-effect: non-scaling-stroke; }
+
