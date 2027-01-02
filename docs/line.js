@@ -118,3 +118,31 @@ function place(ms) {
   draw(t0);
 }
 
+// ---------- the trace under it ----------
+function drawTrace() {
+  const n = scenarios[name].length, ids = ["A", "B", "C"];
+  trace.replaceChildren(...ids.map((id) => {
+    const row = document.createElement("div"), label = document.createElement("span"), bar = document.createElement("div");
+    row.className = "track-row"; label.className = "track-name"; bar.className = "track";
+    label.textContent = `TASK ${id}`;
+    for (let i = 0; i < kernel.trace.length;) {
+      const st = kernel.trace[i][id]; let j = i;
+      while (j < kernel.trace.length && kernel.trace[j][id] === st) j++;
+      if (st && st !== "done") {
+        const seg = document.createElement("i");
+        seg.className = st; seg.style.left = `${(i / n) * 100}%`; seg.style.width = `${((j - i) / n) * 100}%`;
+        bar.append(seg);
+      }
+      i = j;
+    }
+    row.append(label, bar);
+    return row;
+  }), axis(n));
+}
+function axis(n) {
+  const el = document.createElement("div");
+  el.className = "axis";
+  for (let i = 0; i <= n; i += n / 4) { const s = document.createElement("span"); s.textContent = i; s.style.left = `${(i / n) * 100}%`; el.append(s); }
+  return el;
+}
+
