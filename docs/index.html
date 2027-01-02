@@ -447,10 +447,11 @@ make examples
 
 <!-- ============================== TAB: ROS2 LAYER -- Part 2, Phases 0-9 (Foundation 0-6, then 7/8/9 as sections within this same tab) ============================== -->
 <div class="tab-panel" id="tab-ros2">
+  <span class="runner" aria-hidden="true"></span>
   <section class="no-rule">
-    <div class="wrap" style="padding-top:36px;">
-      <div class="label" style="margin-bottom:8px;">PART 2 · PHASES 0–9</div>
+    <div class="wrap">
       <div class="section-head"><span class="num">§9</span><h2>ROS2 client layer — Micro XRCE-DDS (Option A)<span class="status-pill">verified live</span></h2></div>
+      <div class="label">PART 2 · PHASES 0–9</div>
       <p class="lede">
         On top of the Cortex-M4 port, <code>xrce/</code> implements enough of the real
         <strong>Micro XRCE-DDS Client protocol</strong> — the same wire protocol actual micro-ROS
@@ -508,7 +509,7 @@ make examples
         </div>
       </div>
 
-      <h3 style="margin-top:30px;" id="p0-6">What's implemented</h3>
+      <h3 id="p0-6">What's implemented</h3>
       <ul class="phases">
         <li class="phase"><span class="n">P0</span><span class="t">Toolchain + QEMU port</span><span class="d">qemu-system-arm, ROS2 Jazzy, agent built from source</span></li>
         <li class="phase"><span class="n">P1</span><span class="t">Serial transport framing</span><span class="d">byte-stuffed, CRC-16/ARC — unit-tested</span></li>
@@ -519,8 +520,8 @@ make examples
         <li class="phase"><span class="n">P6</span><span class="t">Latency, throughput, fault handling — measured</span><span class="d">real round-trip latency + burst-loss numbers against actual firmware; agent-restart recovery confirmed</span></li>
       </ul>
 
-      <h3 style="margin-top:30px;">Verified against a real agent, not just its own tests</h3>
-      <div class="notes" style="margin-top:16px;">
+      <h3>Verified against a real agent, not just its own tests</h3>
+      <div class="notes">
         <div class="note">
           <div class="tag">Docs vs. source: a real discrepancy</div>
           <p>eProsima's published transport docs describe the serial framing's CRC as covering the whole frame, RFC 1662-style. The actual reference client only ever CRCs the payload. Implementing this from the docs would have produced a CRC that silently never matches the real agent's — caught by reading the reference <em>source</em>, not the prose summary.</p>
@@ -551,7 +552,7 @@ make examples
         </div>
       </div>
 
-      <h3 style="margin-top:30px;">Latency and throughput, measured not estimated</h3>
+      <h3>Latency and throughput, measured not estimated</h3>
       <div class="stat-row">
         <div class="stat"><div class="sv">4.33ms</div><div class="sl">min round trip</div></div>
         <div class="stat"><div class="sv">6.50ms</div><div class="sl">p50</div></div>
@@ -560,7 +561,7 @@ make examples
       </div>
       <p>The firmware echoes every received setpoint back out on <code>rt/pong</code>; <code>host/bench_latency.c</code> times the real round trip through the actual firmware, paced one at a time. Fired as a true back-to-back burst instead, loss climbs fast — a real limit of this implementation (UART RX is polled, not interrupt-driven, no FIFO), stated plainly rather than glossed over. This exact gap (no reliable retransmission) is what Phase 7c closes.</p>
 
-      <h3 style="margin-top:30px;">Try it</h3>
+      <h3>Try it</h3>
       <pre class="mono">cd xrce &amp;&amp; make test          <span class="dim"># host-native unit tests, no agent needed</span>
 
 <span class="dim"># against a real agent over UDP (after host/setup_wsl.sh):</span>
@@ -589,10 +590,10 @@ gcc -Ixrce/include host/bench_latency.c xrce/build/libxrce.a -o /tmp/bench
 
   <!-- ---------------- Phase 7 (still Part 2) ---------------- -->
   <section class="no-rule" id="phase7-intro">
-    <div class="wrap" style="padding-top:36px;">
-      <div class="label" style="margin-bottom:8px;">PART 2 · PHASE 7</div>
-      <h2 style="font-size:1.6rem;">Deepen the middleware<span class="status-pill">7a–7d complete</span></h2>
-      <p class="lede" style="margin-top:10px;">
+    <div class="wrap">
+      <h2>Deepen the middleware<span class="status-pill">7a–7d complete</span></h2>
+      <div class="label">PART 2 · PHASE 7</div>
+      <p class="lede">
         Moving from "pub/sub demo" to "credible middleware implementation": closing the gaps
         between the simplified Phase 0–6 protocol and what real DDS/micro-ROS actually
         guarantees — the full entity lifecycle, services and actions, QoS that changes real
@@ -611,7 +612,7 @@ gcc -Ixrce/include host/bench_latency.c xrce/build/libxrce.a -o /tmp/bench
     <div class="wrap">
       <div class="section-head"><span class="num">7a</span><h2>Close the entity-lifecycle gap: DELETE<span class="status-pill">verified live</span></h2></div>
       <p class="lede">Session/create already worked end to end (Phase 4's milestone: <code>ros2 topic list</code>/<code>echo</code> already ran against zero custom bridge code). The literal remaining gap was DELETE.</p>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">Ground-truthed, not guessed</div>
           <p><code>xrce_session_build_delete()</code> sends exactly <code>request_id + object_id</code>, no XML — confirmed against a fresh clone of the reference client (<code>SUBMESSAGE_ID_DELETE = 3</code>, <code>common_create_entities.c</code>'s own "no padding" comment). <code>test_session.c</code> hand-computes the full expected byte sequence, same standard as the existing CREATE_CLIENT test.</p>
@@ -636,19 +637,19 @@ gcc -Ixrce/include host/bench_latency.c xrce/build/libxrce.a -o /tmp/bench
       <div class="section-head"><span class="num">7b</span><h2>Services and actions<span class="status-pill">verified live</span></h2></div>
       <p class="lede">Needed for anything that isn't fire-and-forget — "get current task list," "trigger a self-test," "run a calibration routine that reports progress and can be cancelled."</p>
 
-      <h3 style="margin-top:26px;">Services</h3>
+      <h3>Services</h3>
       <p>REQUESTER/REPLIER entities reuse the existing CREATE/WRITE_DATA/READ_DATA machinery almost entirely unchanged — the one real addition is a 24-byte <code>SampleIdentity</code> prefix (ground-truthed against the agent's own FastDDS middleware source, not the client) that correlates a Replier's reply to its request.</p>
       <pre class="mono">$ ros2 service call /self_test std_srvs/srv/Trigger
 response:
 std_srvs.srv.Trigger_Response(success=True, message='self-test #1 ok')</pre>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">A naming gap found only by testing</div>
           <p>The reference client's own official example creates a Requester from a bare <code>service_name</code>, letting the library derive DDS topic names. Doing exactly that got the agent to accept the Replier — but <code>ros2 service list</code> never showed it, since FastDDS's own default derivation doesn't match ROS2's DDS-RPC naming convention (<code>rq</code>/<code>rr</code> prefix + <code>Request</code>/<code>Reply</code> suffix on the fully-qualified name). Confirmed by standing up a real <code>rclpy</code> service and comparing. Fixed by setting <code>&lt;request_topic_name&gt;</code>/<code>&lt;reply_topic_name&gt;</code> explicitly.</p>
         </div>
       </div>
 
-      <h3 style="margin-top:30px;">Actions</h3>
+      <h3>Actions</h3>
       <p>Turned out to need no new XRCE protocol work at all: per ROS2's own design docs, an action is just three services (<code>send_goal</code>, <code>cancel_goal</code>, <code>get_result</code>) and two topics (<code>feedback</code>, <code>status</code>) under a naming convention — entirely built from what services above and Phase 4's plain topics already provide. The synthesized wrapper types' exact field layout came from reading the real generated ROS2 headers under <code>/opt/ros/jazzy/include/</code>, not guessed.</p>
       <pre class="mono">$ ros2 action send_goal /fibonacci example_interfaces/action/Fibonacci "{order: 5}" --feedback
 Feedback: sequence: [0]
@@ -658,7 +659,7 @@ Feedback: sequence: [0, 1, 1, 2]
 Feedback: sequence: [0, 1, 1, 2, 3]
 Result:   sequence: [0, 1, 1, 2, 3]
 Goal finished with status: SUCCEEDED</pre>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">A held request, not a polled one</div>
           <p>The first version replied "not ready yet" and dropped a GetResult request if the goal wasn't done, assuming a real client would retry. It doesn't: <code>ros2 action send_goal --feedback</code> sends GetResult exactly once, right after goal acceptance, then just waits — confirmed by it never printing a <code>Result:</code> section at all with the polling version. Fixed by holding the request's identity and replying only once the goal reaches a terminal state.</p>
@@ -687,7 +688,7 @@ reliable:    sent 20 samples in 1667ms across 8 heartbeat round(s), 43 retransmi
       </div>
       <p><code>last_acknown</code> reaching its target is a hard, deterministic proof every sample the reliable stream sent was eventually confirmed delivered — best-effort has no equivalent mechanism at all: whatever the proxy drops on that hop is gone, silently, forever. A real, separate <code>ros2 topic echo</code> subscriber downstream shows the same story with real numbers, consistently more than double for reliable, run after run.</p>
       <p>QoS is also wired into the real DDS entity itself via the CREATE XML (<code>&lt;historyQos&gt;</code> inside <code>&lt;topic&gt;</code>, <code>&lt;qos&gt;&lt;reliability&gt;</code> as its sibling) — a shape found only by reading the agent's own XML-parser rejection log, since two plausible shapes taken from public FastDDS docs were both rejected first.</p>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">A session must keep one address</div>
           <p>An early version sent setup directly to the agent and only routed data through the lossy proxy. The agent correlates a session with the UDP <em>source address</em> later traffic arrives from; since the proxy relays through one fixed socket, the agent saw a different address for data than for setup and silently dropped all of it — confirmed by temporary per-packet proxy logging showing every packet forwarded correctly while the agent's own log recorded nothing. Fixed by routing everything through the same proxy.</p>
@@ -717,7 +718,7 @@ reliable:    sent 20 samples in 1667ms across 8 heartbeat round(s), 43 retransmi
         <div class="stat"><div class="sv">&gt;100ms</div><div class="sl">low-priority latency, absorbing the delay</div></div>
         <div class="stat"><div class="sv">20,000×+</div><div class="sl">the gap between them, both real</div></div>
       </div>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">A tight poll loop can starve the agent, not just this process</div>
           <p>The poller's first version called <code>task_yield()</code> between polls. Being the highest-priority task, that only ever leaves it READY, never BLOCKED, so it kept getting re-selected — the resulting multi-hundred-thousand-iterations-per-second spin was enough to starve the real agent process of scheduling time on this host: data an unmodified subscribe demo receives instantly at the same moment never arrived at all, confirmed by logging <code>errno=EAGAIN</code> on every poll for as long as a minute. Fixed with <code>task_sleep(1)</code> instead of a bare yield — arguably more realistic anyway, since a real embedded poll loop doesn't spin as fast as the CPU allows either.</p>
@@ -728,13 +729,13 @@ reliable:    sent 20 samples in 1667ms across 8 heartbeat round(s), 43 retransmi
 
   <!-- ---------------- Phase 8 (still Part 2) ---------------- -->
   <section class="no-rule" id="phase8">
-    <div class="wrap" style="padding-top:36px;">
-      <div class="label" style="margin-bottom:8px;">PART 2 · PHASE 8</div>
+    <div class="wrap">
       <div class="section-head"><span class="num">§8</span><h2>Diagnostics / introspection<span class="status-pill">verified live</span></h2></div>
+      <div class="label">PART 2 · PHASE 8</div>
       <p class="lede">A live inspector for the RTOS, running over the same transport as the ROS2 traffic — systems/tooling thinking on top of "I can move messages," and the debugging tool used to build Phase 7d.</p>
       <p>Chose Option A from the phase brief (piggyback on ROS2 itself) over a second, out-of-band protocol: reuses everything built through Phase 7d, and targets <code>diagnostic_msgs/msg/DiagnosticArray</code> — a real, already-installed standard interface — specifically so <code>/rtos/diagnostics</code> is idiomatic and, in principle, <code>rqt_robot_monitor</code>-compatible (stated plainly: that specific tool wasn't independently run against it in this pass, only confirmed wire-compatible).</p>
 
-      <h3 style="margin-top:30px;">What's exposed, all real</h3>
+      <h3>What's exposed, all real</h3>
       <div class="grid-2">
         <div>
           <div class="col-head">Per task</div>
@@ -754,7 +755,7 @@ reliable:    sent 20 samples in 1667ms across 8 heartbeat round(s), 43 retransmi
         </div>
       </div>
 
-      <pre class="mono" style="margin-top:20px;">$ ros2 topic echo /rtos/diagnostics diagnostic_msgs/msg/DiagnosticArray
+      <pre class="mono">$ ros2 topic echo /rtos/diagnostics diagnostic_msgs/msg/DiagnosticArray
 status:
 - name: task/producer
   message: BLOCKED
@@ -774,8 +775,8 @@ status:
 response:
 std_srvs.srv.Trigger_Response(success=True, message='refreshed')</pre>
 
-      <h3 style="margin-top:30px;">Two small, real kernel additions to make this honest</h3>
-      <div class="notes" style="margin-top:16px;">
+      <h3>Two small, real kernel additions to make this honest</h3>
+      <div class="notes">
         <div class="note">
           <div class="tag"><code>task_stack_high_water_mark()</code></div>
           <p>The whole stack (beyond the existing overflow-guard canary region) gets poisoned with a distinct byte at creation; the accessor scans from the bottom up for the first still-poisoned byte — the deepest point the stack pointer has ever actually reached. Verified with a proportional test, not just "nonzero": a 40-deep recursive task's HWM measurably exceeds a 2-deep one's.</p>
@@ -785,18 +786,18 @@ std_srvs.srv.Trigger_Response(success=True, message='refreshed')</pre>
           <p>A real context-switch counter, deliberately distinct from the existing tick counter — a tick doesn't always cause a switch, and a switch can happen without one (a voluntary yield, or blocking on a sync primitive). Incremented at both real <code>swapcontext()</code> call sites, reset by <code>scheduler_reset()</code> like every other counter.</p>
         </div>
       </div>
-      <p style="margin-top:16px;">What isn't tracked — queue drop counts, missed deadlines — is stated as a known gap rather than invented: <code>queue_send()</code> blocks rather than drops by design, and this kernel has no deadline concept yet, only sleep wake times.</p>
+      <p>What isn't tracked — queue drop counts, missed deadlines — is stated as a known gap rather than invented: <code>queue_send()</code> blocks rather than drops by design, and this kernel has no deadline concept yet, only sleep wake times.</p>
     </div>
   </section>
 
   <!-- ---------------- Phase 9 (still Part 2) ---------------- -->
   <section class="no-rule" id="phase9">
-    <div class="wrap" style="padding-top:36px;">
-      <div class="label" style="margin-bottom:8px;">PART 2 · PHASE 9</div>
+    <div class="wrap">
       <div class="section-head"><span class="num">§9</span><h2>Live terminal UI<span class="status-pill">verified with a real captured screen</span></h2></div>
+      <div class="label">PART 2 · PHASE 9</div>
       <p class="lede">An <code>htop</code>-style live view of the RTOS: task states, priorities, stack usage, and scheduler stats updating in real time, over <code>/rtos/diagnostics</code> (Phase 8) — the same demo screen-recording clip a video walkthrough of this project would end on.</p>
 
-      <div class="grid-2" style="margin-top:20px;">
+      <div class="grid-2">
         <div>
           <div class="col-head">Why Python + curses</div>
           <ul>
@@ -815,7 +816,7 @@ std_srvs.srv.Trigger_Response(success=True, message='refreshed')</pre>
         </div>
       </div>
 
-      <h3 style="margin-top:30px;">Verified live, watching the real Phase 7d scenario</h3>
+      <h3>Verified live, watching the real Phase 7d scenario</h3>
       <p><code>host/live_priority_demo.c</code> gained its own <code>/rtos/diagnostics</code> publisher and now runs continuous rounds instead of exiting after one, so the tool has something real and ongoing to render — not a separate idle demo standing in for it. Captured with a real terminal screen (via <code>script</code>, since curses needs a real pty) while a real agent, the priority demo, and two real <code>ros2 topic pub -r 20</code> publishers all ran concurrently:</p>
       <pre class="mono">TASK     STATE     PRIO   STACK HWM   TICKS RUN   TICKS RDY
 poller   RUNNING   100    23752       ?           ?
@@ -826,14 +827,14 @@ scheduler: running
   context_switch_count: 3546</pre>
       <p>Task states genuinely flip between <code>READY</code> and <code>BLOCKED</code> frame to frame as the low-priority task falls in and out of contention — an actual moving picture of the exact scheduling behavior Phase 7d measured numerically, not a static snapshot.</p>
 
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">A discovery race, found by testing the combination</div>
           <p><code>host/live_priority_demo.c</code> was originally a one-shot benchmark — 15 messages per topic, then exit — tuned for a clean mean/max summary. On an unloaded loopback link that finishes in well under a second, which routinely raced a fresh <code>rclpy</code> subscriber's own DDS discovery time: the demo would already be done and gone before the TUI had even finished matching with its publisher, so the screen just showed "waiting..." forever. Confirmed directly by checking <code>ps</code> mid-run. Fixed by wrapping the demo's task bodies in an outer loop so it runs continuous rounds — the per-round mean/max numbers are unchanged, just repeating.</p>
         </div>
       </div>
 
-      <h3 style="margin-top:30px;">Try it</h3>
+      <h3>Try it</h3>
       <pre class="mono">MicroXRCEAgent udp4 -p 8888 &amp;
 gcc -Ixrce/include -Irtos/src host/live_priority_demo.c rtos/build/librtos.a xrce/build/libxrce.a -o /tmp/prio
 /tmp/prio 127.0.0.1 8888 &amp;
