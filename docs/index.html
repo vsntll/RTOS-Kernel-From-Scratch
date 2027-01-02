@@ -1022,10 +1022,11 @@ sensor_msgs/Imu(frame_id="imu_link", orientation.w=1.0):
 
 <!-- ============================== TAB: PHASE 15 (PERCEPTION LAYER) ============================== -->
 <div class="tab-panel" id="tab-phase15">
+  <span class="runner" aria-hidden="true"></span>
   <section class="no-rule">
-    <div class="wrap" style="padding-top:36px;">
-      <div class="label" style="margin-bottom:8px;">PART 4 · PHASE 15</div>
+    <div class="wrap">
       <div class="section-head"><span class="num">15</span><h2>Perception layer<span class="status-pill">verified live, real bounding box</span></h2></div>
+      <div class="label">PART 4 · PHASE 15</div>
       <p class="lede">Phase 14 proved this RTOS's own commands control real physics. This phase adds the other direction: a real camera on the simulated vehicle, and a real pretrained object detector consuming its feed, publishing standard ROS2 detection messages any real tool can consume — the prerequisite almost everything else in this direction builds on.</p>
 
       <div class="pipeline" aria-hidden="true">
@@ -1046,7 +1047,7 @@ sensor_msgs/Imu(frame_id="imu_link", orientation.w=1.0):
         </div>
       </div>
 
-      <div class="grid-2" style="margin-top:20px;">
+      <div class="grid-2">
         <div>
           <div class="col-head">A real camera, not a stand-in for one</div>
           <p><code>host/gazebo/diff_drive_camera.sdf</code> — a project-owned copy of gz-sim's own bundled <code>diff_drive.sdf</code>, not an edit of the vendor file — adds a front-facing camera sensor to <code>vehicle_blue</code>'s chassis (640x480, 60&deg; FOV) and the <code>gz-sim-sensors-system</code> plugin the original world never needed. Bridged to real <code>sensor_msgs/Image</code>/<code>CameraInfo</code> by an unmodified <code>ros_gz_bridge</code>, same tool Phase 14 already uses.</p>
@@ -1057,10 +1058,10 @@ sensor_msgs/Imu(frame_id="imu_link", orientation.w=1.0):
         </div>
       </div>
 
-      <h3 style="margin-top:30px;">YOLOv8n, pretrained on COCO, run exactly as-is</h3>
+      <h3>YOLOv8n, pretrained on COCO, run exactly as-is</h3>
       <p><code>host/perception_node.py</code> (rclpy) subscribes to <code>/camera</code>, runs inference via <code>ultralytics</code>, and publishes <code>vision_msgs/Detection2DArray</code> — the standard type, not a custom one — plus an annotated <code>/detections_image</code> (rviz2 has no built-in Detection2DArray-over-image overlay, so viewing this annotated topic with its ordinary Image display is the standard way to see boxes live in rviz2 itself).</p>
 
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">A real dependency problem, solved the standard way</div>
           <p><code>torch</code>/<code>torchvision</code>/<code>ultralytics</code> aren't ROS2 or apt packages, and this environment's system Python refuses a plain <code>pip install --user torch</code> outright (PEP 668). <code>host/setup_perception_venv.sh</code> creates a dedicated venv with <code>--system-site-packages</code>, confirmed live to be the specific combination (plus sourcing ROS2's own setup) that makes both <code>rclpy</code> and <code>torch</code> importable together.</p>
@@ -1071,16 +1072,16 @@ sensor_msgs/Imu(frame_id="imu_link", orientation.w=1.0):
         </div>
       </div>
 
-      <h3 style="margin-top:30px;">Verified live, sustained over 150+ frames</h3>
+      <h3>Verified live, sustained over 150+ frames</h3>
       <div class="stat-row">
         <div class="stat"><div class="sv">person</div><div class="sl">class_id detected</div></div>
         <div class="stat"><div class="sv">0.90</div><div class="sl">confidence score</div></div>
         <div class="stat"><div class="sv">(317, 208)</div><div class="sl">bbox center, px (frame center: 320, 240)</div></div>
         <div class="stat"><div class="sv">154</div><div class="sl">total detections logged across 150 frames</div></div>
       </div>
-      <p style="margin-top:16px;">A saved frame from <code>/detections_image</code> — the actual bytes on the actual ROS2 topic, not a mockup — shows a correctly tight, correctly labeled <code>person 0.91</code> green box drawn around the walking actor's real rendered mesh, confirming the whole pipeline end to end: camera render &rarr; bridge &rarr; inference &rarr; annotation &rarr; publish. The same bytes a real <code>rviz2</code> Image display renders, since no GUI was available in this environment to launch <code>rviz2</code> itself interactively — stated plainly as a real limitation, not glossed over.</p>
+      <p>A saved frame from <code>/detections_image</code> — the actual bytes on the actual ROS2 topic, not a mockup — shows a correctly tight, correctly labeled <code>person 0.91</code> green box drawn around the walking actor's real rendered mesh, confirming the whole pipeline end to end: camera render &rarr; bridge &rarr; inference &rarr; annotation &rarr; publish. The same bytes a real <code>rviz2</code> Image display renders, since no GUI was available in this environment to launch <code>rviz2</code> itself interactively — stated plainly as a real limitation, not glossed over.</p>
 
-      <h3 style="margin-top:30px;">Try it</h3>
+      <h3>Try it</h3>
       <pre class="mono">bash host/setup_perception_venv.sh   <span class="dim"># once</span>
 bash host/run_perception.sh
 
@@ -1110,138 +1111,8 @@ rviz2   <span class="dim"># Image display on /detections_image shows live boxes<
   <span class="t2">✓ priority inheritance applied — TASK_C boosted, mutex released, resolved</span>
 </div>
 
-<script>
-  (function () {
-    var root = document.documentElement;
-    var btn = document.getElementById('themeToggle');
-    var stored = localStorage.getItem('theme');
-    function apply(mode) {
-      if (mode === 'dark' || mode === 'light') {
-        root.setAttribute('data-theme', mode);
-        btn.textContent = 'MODE: ' + mode.toUpperCase();
-      } else {
-        root.removeAttribute('data-theme');
-        btn.textContent = 'MODE: AUTO';
-      }
-    }
-    apply(stored);
-    btn.addEventListener('click', function () {
-      var current = root.getAttribute('data-theme');
-      var next = current === 'dark' ? 'light' : current === 'light' ? null : 'dark';
-      if (next) { localStorage.setItem('theme', next); } else { localStorage.removeItem('theme'); }
-      apply(next);
-    });
-  })();
-
-  /* ---------- tabs, driven by the URL hash so every tab is a real, shareable link ---------- */
-  (function () {
-    var tabIds = ['overview', 'kernel', 'ros2', 'phase10', 'phase15'];
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-    var panels = {};
-    tabIds.forEach(function (id) { panels[id] = document.getElementById('tab-' + id); });
-
-    // sub-section ids that live inside a tab, so a link like #run or #p7c
-    // still opens the right tab first, then scrolls to that anchor. The
-    // ROS2 tab (Part 2) bundles Phases 0-9 -- Foundation, 7a-d, 8, 9 --
-    // as anchors within one tab rather than separate top-level tabs, so
-    // the tab bar stays short and every phase's "which part" is
-    // unambiguous instead of implied by tab position.
-    var sectionToTab = {
-      why: 'kernel', architecture: 'kernel', roadmap: 'kernel', api: 'kernel',
-      tests: 'kernel', validation: 'kernel', 'field-notes': 'kernel', run: 'kernel',
-      'p0-6': 'ros2', p7a: 'ros2', p7b: 'ros2', p7c: 'ros2', p7d: 'ros2',
-      phase8: 'ros2', phase9: 'ros2',
-      p10: 'phase10', p11: 'phase10', p12: 'phase10', p13: 'phase10', p14: 'phase10'
-    };
-
-    function resolveTab(hash) {
-      hash = (hash || '').replace('#', '');
-      if (tabIds.indexOf(hash) !== -1) { return { tab: hash, anchor: null }; }
-      if (sectionToTab[hash]) { return { tab: sectionToTab[hash], anchor: hash }; }
-      return { tab: 'overview', anchor: null };
-    }
-
-    function activate(tabId, anchor, skipScroll) {
-      if (tabIds.indexOf(tabId) === -1) { tabId = 'overview'; }
-      tabIds.forEach(function (id) {
-        if (panels[id]) { panels[id].classList.toggle('active', id === tabId); }
-      });
-      tabs.forEach(function (t) {
-        t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
-      });
-      if (!skipScroll) {
-        if (anchor) {
-          var el = document.getElementById(anchor);
-          if (el) { requestAnimationFrame(function () { el.scrollIntoView({ block: 'start' }); }); }
-        } else {
-          window.scrollTo(0, 0);
-        }
-      }
-    }
-
-    // plain hyperlinks with data-tab-link jump straight to a tab (and to
-    // top of it) without fighting the browser's own hash-scroll behavior
-    document.addEventListener('click', function (e) {
-      var link = e.target.closest ? e.target.closest('a[data-tab-link], a[data-tab]') : null;
-      if (!link) { return; }
-      var tabId = link.getAttribute('data-tab') || link.getAttribute('data-tab-link');
-      if (tabIds.indexOf(tabId) === -1) { return; }
-      e.preventDefault();
-      history.pushState(null, '', '#' + tabId);
-      activate(tabId, null, false);
-    });
-
-    window.addEventListener('hashchange', function () {
-      var r = resolveTab(location.hash);
-      activate(r.tab, r.anchor, false);
-    });
-
-    var initial = resolveTab(location.hash);
-    activate(initial.tab, initial.anchor, false);
-  })();
-
-  (function () {
-    console.log('%c rtos-kernel-from-scratch ', 'background:#b9722a;color:#fff;font-family:monospace;padding:3px 8px;border-radius:2px;');
-    console.log('%cscheduler_run() started. you found devtools — hi.\nsource: https://github.com/vsntll/RTOS-Kernel-From-Scratch', 'color:#8891a0;font-family:monospace;');
-  })();
-
-  (function () {
-    var sequence = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-    var pos = 0;
-    var toast = document.getElementById('eggToast');
-    var timers = [];
-
-    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
-
-    function runInversionDemo() {
-      clearTimers();
-      var overviewWasActive = document.getElementById('tab-overview').classList.contains('active');
-      if (!overviewWasActive) { return; } // the scope diagram only exists on the overview tab
-      document.body.classList.add('egg-panic');
-      toast.classList.remove('resolved');
-      toast.classList.add('show');
-      timers.push(setTimeout(function () {
-        toast.classList.add('resolved');
-      }, 1800));
-      timers.push(setTimeout(function () {
-        toast.classList.remove('show');
-        document.body.classList.remove('egg-panic');
-      }, 4200));
-      timers.push(setTimeout(function () {
-        toast.classList.remove('resolved');
-      }, 4500));
-    }
-
-    document.addEventListener('keydown', function (e) {
-      var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      pos = key === sequence[pos] ? pos + 1 : (key === sequence[0] ? 1 : 0);
-      if (pos === sequence.length) {
-        pos = 0;
-        runInversionDemo();
-      }
-    });
-  })();
-</script>
+<script src="page.js"></script>
+<script type="module" src="line.js"></script>
 
 </body>
 </html>
