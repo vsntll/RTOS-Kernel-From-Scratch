@@ -34,8 +34,44 @@
 <!-- ============================== TAB: OVERVIEW ============================== -->
 <div class="tab-panel" id="tab-overview">
   <div id="top" class="wrap hero">
-    <div class="label">C · POSIX HOST-NATIVE + CORTEX-M4 · NO RTOS DEPENDENCIES</div>
     <h1>A real-time kernel,<br /><span>built from first principles.</span></h1>
+    <div class="label">C · POSIX HOST-NATIVE + CORTEX-M4 · NO RTOS DEPENDENCIES</div>
+  </div>
+
+  <section class="line" aria-label="Scheduler simulation" data-line>
+    <div class="line-bar wrap">
+      <div class="seg" role="group" aria-label="What to run">
+        <button type="button" data-run="turns" aria-pressed="true">Taking turns</button>
+        <button type="button" data-run="urgent" aria-pressed="false">Urgent task</button>
+        <button type="button" data-run="inversion" aria-pressed="false">Priority inversion</button>
+      </div>
+      <button type="button" class="switch" role="switch" aria-checked="false" data-inherit hidden><i></i>Priority inheritance</button>
+      <div class="line-go">
+        <button type="button" data-step>Step one tick</button>
+        <button type="button" class="go" data-play>Run</button>
+      </div>
+    </div>
+    <div class="track-view" data-track aria-hidden="true"></div>
+    <div class="wrap line-say">
+      <p class="tick" aria-hidden="true">tick <b data-tick>0</b></p>
+      <p class="say" data-say>Three tasks, one CPU. Press Run.</p>
+      <p class="sim-note" data-note>A simulation of this kernel’s scheduling rules, running in your browser.</p>
+    </div>
+    <div class="wrap scope">
+      <div class="scope-head">
+        <span class="fig">FIG. 1 — SCHEDULE TRACE (ILLUSTRATIVE)</span>
+        <span class="caption" data-caption>3 tasks · tick slice = 3 · round-robin + preemption</span>
+      </div>
+      <div data-trace aria-hidden="true"></div>
+      <div class="legend">
+        <span class="sw"><i class="running"></i>RUNNING</span>
+        <span class="sw"><i class="ready"></i>READY</span>
+        <span class="sw"><i class="blocked"></i>BLOCKED (on mutex/queue/sleep)</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap intro">
     <p class="dek">
       Most embedded engineers <em>use</em> FreeRTOS without ever implementing a scheduler,
       a context switch, or a priority-inheriting mutex themselves. This is that implementation —
@@ -53,56 +89,13 @@
       <a class="btn" href="#ros2" data-tab-link="ros2">ROS2 layer ↓</a>
       <a class="btn" href="#p7a" data-tab-link="ros2">Phase 7 ↓</a>
     </div>
-
-    <div class="scope" aria-hidden="true">
-      <div class="scope-head">
-        <span class="fig">FIG. 1 — SCHEDULE TRACE (ILLUSTRATIVE)</span>
-        <span class="caption">3 tasks · tick slice = 3 · round-robin + preemption</span>
-      </div>
-
-      <div class="track-row">
-        <span class="track-name">TASK A</span>
-        <div class="track">
-          <div class="seg running" style="grid-column:1/4"></div>
-          <div class="seg ready" style="grid-column:4/7"></div>
-          <div class="seg running" style="grid-column:7/10"></div>
-          <div class="seg ready" style="grid-column:10/13"></div>
-          <div class="tickmark" style="left:50%" data-label="SIGALRM tick"></div>
-        </div>
-      </div>
-      <div class="track-row">
-        <span class="track-name">TASK B</span>
-        <div class="track">
-          <div class="seg ready" style="grid-column:1/4"></div>
-          <div class="seg running" style="grid-column:4/7"></div>
-          <div class="seg ready" style="grid-column:7/10"></div>
-          <div class="seg running" style="grid-column:10/13"></div>
-        </div>
-      </div>
-      <div class="track-row">
-        <span class="track-name">TASK C</span>
-        <div class="track">
-          <div class="seg blocked" style="grid-column:1/6"></div>
-          <div class="seg ready" style="grid-column:6/9"></div>
-          <div class="seg running" style="grid-column:9/13"></div>
-          <div class="tickmark" style="left:41.7%" data-label="mutex_unlock → wake"></div>
-        </div>
-      </div>
-      <div class="playhead"></div>
-      <div class="axis"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span></div>
-      <div class="legend">
-        <span class="sw"><i class="running"></i>RUNNING</span>
-        <span class="sw"><i class="ready"></i>READY</span>
-        <span class="sw"><i class="blocked"></i>BLOCKED (on mutex/queue/sleep)</span>
-      </div>
-    </div>
   </div>
 
-  <section class="no-rule">
+<section class="no-rule">
     <div class="wrap">
-      <div class="label" style="margin-bottom:8px;">THREE PARTS, ONE SYSTEM</div>
-      <h2 style="font-size:1.6rem;">What's actually here, at a glance</h2>
-      <p class="lede" style="margin-top:10px;">
+      <h2>What's actually here, at a glance</h2>
+      <div class="label">THREE PARTS, ONE SYSTEM</div>
+      <p class="lede">
         A kernel that schedules tasks, a client layer that lets those tasks talk to ROS2, and a
         set of phases that push past a single happy-path demo — built as independently-testable
         pieces, then wired together into a credible middleware implementation: services, actions,
@@ -146,8 +139,8 @@
         <div class="overview-card">
           <div class="oc-icon" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
           <div class="oc-body">
-            <div class="label" style="color:var(--accent);">PART 1</div>
             <h3>RTOS Kernel</h3>
+            <div class="label">PART 1</div>
             <p>A preemptive, priority-based scheduler built from first principles in C — task structs,
             context switching, priority inheritance, and blocking sync primitives — running host-native
             and on real Cortex-M4 assembly.</p>
@@ -158,8 +151,8 @@
         <div class="overview-card">
           <div class="oc-icon ros" aria-hidden="true"><span class="track"><span class="dot"></span></span></div>
           <div class="oc-body">
-            <div class="label" style="color:var(--accent-2);">PART 2</div>
             <h3>ROS2 client layer</h3>
+            <div class="label">PART 2</div>
             <p>A Micro XRCE-DDS client that speaks the real wire protocol — pub/sub, then services,
             actions, enforced QoS, priority dispatch, diagnostics, and a live TUI, each verified
             against a real, unmodified agent and CLI.</p>
@@ -170,8 +163,8 @@
         <div class="overview-card">
           <div class="oc-icon" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
           <div class="oc-body">
-            <div class="label" style="color:var(--accent);">PART 3</div>
             <h3>Pushing past the brief</h3>
+            <div class="label">PART 3</div>
             <p>Multiple boards sharing one real agent, an HMAC-authenticated link with live
             wrong-key rejection, systematic fault injection with real pass/fail results, a real
             benchmark against official micro-ROS, and this RTOS driving a simulated vehicle's
@@ -183,8 +176,8 @@
         <div class="overview-card">
           <div class="oc-icon" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
           <div class="oc-body">
-            <div class="label" style="color:var(--accent-3);">PART 4</div>
             <h3>Perception layer</h3>
+            <div class="label">PART 4</div>
             <p>A real camera sensor on the simulated vehicle, a real pretrained YOLOv8n object
             detector consuming its feed, and standard <code>vision_msgs/Detection2DArray</code>
             output any real ROS2 tool can consume -- the prerequisite this and future perception
