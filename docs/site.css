@@ -56,3 +56,40 @@ p code, li code, td code { background: var(--tint); padding: 0.05em 0.25em; }
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
+/* ---------- overview: the line ---------- */
+.hero { padding-top: 1.5rem; }
+.line { margin-top: 1.25rem; }
+.line-bar { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+.line-bar button { min-height: 2.75rem; padding: 0.2rem 1.1rem 0; border: 2px solid var(--ink); background: var(--ground); font-weight: 700; }
+.line-bar button:hover { background: var(--tint); }
+.seg { display: flex; }
+.seg button + button { margin-left: -2px; }
+.seg [aria-pressed="true"], .seg [aria-pressed="true"]:hover { background: var(--ink); color: var(--ground); }
+.line-go { display: flex; gap: 0.5rem; margin-left: auto; }
+.line-bar .go { min-width: 7.5rem; background: var(--red); border-color: var(--red); color: #fff; }
+.line-bar .go:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.line-bar .switch { display: flex; align-items: center; gap: 0.6rem; border-color: transparent; padding-inline: 0.25rem; }
+.line-bar .switch[hidden] { display: none; }
+.switch i { width: 2.9rem; height: 1.5rem; margin-top: -0.2rem; border: 2px solid var(--ink); position: relative; }
+.switch i::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 1.1rem; background: var(--ink); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.switch[aria-checked="true"] i { background: var(--token); }
+.switch[aria-checked="true"] i::after { transform: translateX(1.35rem); background: #111; }
+
+.track-view { min-height: 286px; overflow: hidden; margin-top: 0.75rem; }
+.track-view svg { display: block; }
+.main { stroke: var(--red); stroke-width: 24; fill: none; }
+.rail { stroke: var(--rail); stroke-width: 8; fill: none; stroke-linejoin: miter; }
+.section { fill: var(--ground); stroke: var(--red); stroke-width: 8; }
+.zone { font: 800 15px var(--font); fill: var(--ink); }
+.train .body { fill: var(--ground); stroke: var(--ink); stroke-width: 4; }
+.train text { font: 700 15px var(--font); fill: var(--ink); }
+.train .id { font-weight: 900; font-size: 22px; }
+.train.is-running .body { fill: var(--red); }
+.train.is-running text { fill: #fff; }
+.train.is-blocked .body { fill: url(#hatch); }
+.train.is-blocked text { stroke: var(--ground); stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; }
+.paper { fill: var(--ground); }
+.ink { fill: var(--ink); }
+.train.is-lent .body { fill: var(--token); stroke: #111; }
+.train.is-lent text { fill: #111; }
+.token circle { fill: var(--token); stroke: #111; stroke-width: 3; }
