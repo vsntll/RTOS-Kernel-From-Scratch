@@ -146,3 +146,61 @@ function axis(n) {
   return el;
 }
 
+// ---------- running it ----------
+const show = (text) => { if (text) say.textContent = text; };
+function step() {
+  kernel.note = "";
+  kernel.step();
+  $("[data-tick]").textContent = kernel.tick;
+  show(kernel.note);
+  place(still.matches ? 0 : Math.min(420, scenarios[name].ms * scenarios[name].slice * 0.9 + 140));
+  drawTrace();
+  if (kernel.finished) finish();
+}
+function finish() {
+  play(false);
+  playBtn.textContent = "Run again";
+  if (name !== "inversion") return show(`All three tasks finished in ${kernel.tick} ticks.`);
+  show(inherit
+    ? `A (high) finished after ${kernel.highDone} ticks. C borrowed its priority, so B could not hold things up.`
+    : `A (high) finished after ${kernel.highDone} ticks, stuck behind B, which never needed the mutex. Switch on priority inheritance and run it again.`);
+}
+function play(on) {
+  playing = on;
+  clearInterval(timer);
+  say.setAttribute("aria-live", on ? "off" : "polite"); // announce single steps and results, not every tick
+  playBtn.textContent = on ? "Pause" : kernel.tick && !kernel.finished ? "Resume" : "Run";
+  if (on && !kernel.tick) show("Three tasks, one CPU.");
+  if (on) timer = setInterval(step, scenarios[name].ms);
+}
+function load(next, lend = inherit) {
+  name = next; inherit = lend;
+  kernel = createKernel(name, inherit);
+  play(false);
+  document.querySelectorAll("[data-run]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.run === name)));
+  inheritBtn.hidden = name !== "inversion";
+  inheritBtn.setAttribute("aria-checked", String(inherit));
+  $("[data-caption]").textContent = captions[name];
+  $("[data-note]").textContent = NOTE + (name === "inversion" ? " The C demo itself recorded 100 ticks without inheritance and 59 with it." : "");
+  $("[data-tick]").textContent = 0;
+  show("Three tasks, one CPU. Press Run.");
+  layout(); drawTrace();
+}
+
+document.querySelectorAll("[data-run]").forEach((b) => b.addEventListener("click", () => { load(b.dataset.run); play(true); }));
+inheritBtn.addEventListener("click", () => { load(name, !inherit); play(true); });
+playBtn.addEventListener("click", () => { if (playing) return play(false); if (kernel.finished) load(name); play(true); });
+$("[data-step]").addEventListener("click", () => { if (kernel.finished) load(name); play(false); step(); if (!kernel.finished) playBtn.textContent = "Resume"; });
+
+// Width changes, and coming back from another tab where the view had no width.
+let lastW = 0;
+new ResizeObserver(() => { const w = view.clientWidth; if (w && w !== lastW) { lastW = w; layout(); } }).observe(view);
+// Nothing runs while the line is off screen.
+let resume = false;
+new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting && playing) { play(false); resume = true; }
+  else if (e.isIntersecting && resume) { resume = false; play(true); }
+}).observe(view);
+
+load("turns");
+resume = !still.matches;
