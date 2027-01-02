@@ -34,3 +34,25 @@ p code, li code, td code { background: var(--tint); padding: 0.05em 0.25em; }
 .label { font-weight: 700; color: var(--ink-2); font-size: 0.95rem; margin-top: 0.9rem; }
 .dim { opacity: 0.65; }
 
+/* ---------- top bar: night, as on the portfolio; the line starts under it ---------- */
+.topbar { position: sticky; top: 0; z-index: 10; background: var(--night); color: var(--on-night); }
+.topbar :focus-visible { outline-color: var(--token); }
+.topbar-inner { display: flex; align-items: center; gap: 1.5rem; height: 3.5rem; width: min(78rem, 100% - 3rem); margin-inline: auto; }
+.home { font-weight: 700; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; text-decoration: none; margin-right: auto; }
+.brand-mark { width: 1.75rem; height: 1rem; background: linear-gradient(var(--red), var(--red)) center / 100% 6px no-repeat; position: relative; }
+.brand-mark::after { content: ""; position: absolute; inset: 0 0.5rem; background: #fff; }
+.theme-toggle { background: none; border: 2px solid #4a5362; padding: 0.35rem 0.7rem 0.25rem; font-weight: 700; font-size: 0.85rem; }
+.theme-toggle:hover { background: var(--on-night); color: var(--night); border-color: var(--on-night); }
+.tabbar { display: flex; height: 3.5rem; padding-inline: max(1.5rem, (100% - 78rem) / 2); overflow-x: auto; scrollbar-width: none; background: linear-gradient(var(--red), var(--red)) bottom / 100% var(--line-w) no-repeat, var(--ground); color: var(--ink); }
+.tab { flex: none; display: flex; align-items: center; gap: 0.5rem; height: 2.6rem; padding: 0.15rem 1.1rem 0; font-weight: 700; text-decoration: none; }
+.tab:hover { background: var(--tint); }
+.tab.active { height: 100%; background: var(--ink); color: var(--ground); } /* the occupied piece of track */
+.topbar .tab:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
+.topbar .tab.active:focus-visible { outline-color: var(--token); }
+.tab-n { font-weight: 900; }
+.tab-sub { font-weight: 400; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
