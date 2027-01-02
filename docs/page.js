@@ -89,3 +89,45 @@
   activate(initial.tab, initial.anchor, false);
 })();
 
+(function () {
+  console.log('%c rtos-kernel-from-scratch ', 'background:#d90f2e;color:#fff;font-family:monospace;padding:3px 8px;');
+  console.log('%cscheduler_run() started. you found devtools — hi.\nsource: https://github.com/vsntll/RTOS-Kernel-From-Scratch', 'color:#8891a0;font-family:monospace;');
+})();
+
+(function () {
+  var sequence = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  var pos = 0;
+  var toast = document.getElementById('eggToast');
+  var timers = [];
+
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function runInversionDemo() {
+    clearTimers();
+    var overviewWasActive = document.getElementById('tab-overview').classList.contains('active');
+    if (!overviewWasActive) { return; } // the scope diagram only exists on the overview tab
+    document.body.classList.add('egg-panic');
+    document.querySelector('[data-run="inversion"]').click();
+    toast.classList.remove('resolved');
+    toast.classList.add('show');
+    timers.push(setTimeout(function () {
+      toast.classList.add('resolved');
+    }, 1800));
+    timers.push(setTimeout(function () {
+      toast.classList.remove('show');
+      document.body.classList.remove('egg-panic');
+    }, 4200));
+    timers.push(setTimeout(function () {
+      toast.classList.remove('resolved');
+    }, 4500));
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    pos = key === sequence[pos] ? pos + 1 : (key === sequence[0] ? 1 : 0);
+    if (pos === sequence.length) {
+      pos = 0;
+      runInversionDemo();
+    }
+  });
+})();
