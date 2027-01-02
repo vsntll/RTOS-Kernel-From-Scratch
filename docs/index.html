@@ -849,11 +849,12 @@ python3 host/rtos_top.py   <span class="dim"># q to quit</span></pre>
 
 <!-- ============================== TAB: PHASES 10-14 ============================== -->
 <div class="tab-panel" id="tab-phase10">
+  <span class="runner" aria-hidden="true"></span>
   <section class="no-rule">
-    <div class="wrap" style="padding-top:36px;">
-      <div class="label" style="margin-bottom:8px;">PART 3 · PHASES 10–14</div>
-      <h2 style="font-size:1.6rem;">Push the engineering further<span class="status-pill">10–14 complete</span></h2>
-      <p class="lede" style="margin-top:10px;">
+    <div class="wrap">
+      <h2>Push the engineering further<span class="status-pill">10–14 complete</span></h2>
+      <div class="label">PART 3 · PHASES 10–14</div>
+      <p class="lede">
         Phase 9 finished every phase in the original brief. These five go past it: N boards
         sharing one real agent, a real authenticated link, systematic fault injection, a real
         comparison against official micro-ROS, and a simulated vehicle whose physics this
@@ -880,7 +881,7 @@ python3 host/rtos_top.py   <span class="dim"># q to quit</span></pre>
         </svg>
         <div class="pnode pnode-hub fanin-node"><span class="pn-label">1 AGENT</span><span class="pn-sub">multiserial, one process</span></div>
       </div>
-      <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-dim);">FIG. 4 — 3 real QEMU boards, 3 independent counters, 1 unmodified <code>MicroXRCEAgent</code> process demuxing all of them</p>
+      <p>FIG. 4 — 3 real QEMU boards, 3 independent counters, 1 unmodified <code>MicroXRCEAgent</code> process demuxing all of them</p>
     </div>
   </section>
 
@@ -888,7 +889,7 @@ python3 host/rtos_top.py   <span class="dim"># q to quit</span></pre>
     <div class="wrap">
       <div class="section-head"><span class="num">10</span><h2>Multi-node scaling<span class="status-pill">verified live, 3 boards</span></h2></div>
       <p class="lede">N separately-built firmware images, each booted under its own QEMU instance, all appearing as N distinct ROS2 nodes to <strong>one</strong> real agent process — not N agent processes, and not a custom host-side relay.</p>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">The agent already does the hard part</div>
           <p>The real agent's <code>multiserial</code> transport mode natively demuxes multiple clients on one process — existing eProsima behavior, not something this project builds. The work was parametrizing <code>client_key</code>, participant name, and every topic name by a build-time <code>NODE_ID</code> (default 0, so a plain <code>make ros2_demo</code> stays byte-identical to every earlier phase).</p>
@@ -898,7 +899,7 @@ python3 host/rtos_top.py   <span class="dim"># q to quit</span></pre>
           <p>The obvious <code>-D /dev/pts/3 -D /dev/pts/4</code> (repeated flag) and <code>-D /dev/pts/3,/dev/pts/4</code> (comma-separated) both fail silently. Reading the agent's own argument parser showed why: <code>multiserial</code>'s <code>-D</code> wants <strong>one</strong> shell argument, space-separated — <code>-D "/dev/pts/3 /dev/pts/4"</code>.</p>
         </div>
       </div>
-      <p style="margin-top:16px;">Verified with 3 simultaneous QEMU boards under one agent: all 9 expected topics present with zero collisions, two boards' counters confirmed <em>independently</em> incrementing, and a <code>ros2 topic pub /setpoint_1 ...</code> confirmed echoed on <code>/pong_1</code> and <strong>absent</strong> from <code>/pong_2</code> — ruling out both the agent merging same-named entities and this project's firmware misrouting a datareader.</p>
+      <p>Verified with 3 simultaneous QEMU boards under one agent: all 9 expected topics present with zero collisions, two boards' counters confirmed <em>independently</em> incrementing, and a <code>ros2 topic pub /setpoint_1 ...</code> confirmed echoed on <code>/pong_1</code> and <strong>absent</strong> from <code>/pong_2</code> — ruling out both the agent merging same-named entities and this project's firmware misrouting a datareader.</p>
       <pre class="mono">$ ros2 topic list
 /chatter_1  /chatter_2  /chatter_3
 /setpoint_1 /setpoint_2 /setpoint_3
@@ -907,7 +908,7 @@ python3 host/rtos_top.py   <span class="dim"># q to quit</span></pre>
 $ ros2 topic echo /chatter_2 --once   &amp;&amp;   ros2 topic echo /chatter_3 --once
 data: 17785
 data: 19793   <span class="dim"># genuinely independent counters, not a shared/duplicated stream</span></pre>
-      <p style="margin-top:12px;"><code>host/run_multi_node.sh</code> builds N firmware variants, boots N QEMU instances each on its own pty, and points one <code>MicroXRCEAgent multiserial</code> at all of them.</p>
+      <p><code>host/run_multi_node.sh</code> builds N firmware variants, boots N QEMU instances each on its own pty, and points one <code>MicroXRCEAgent multiserial</code> at all of them.</p>
     </div>
   </section>
 
@@ -915,7 +916,7 @@ data: 19793   <span class="dim"># genuinely independent counters, not a shared/d
     <div class="wrap">
       <div class="section-head"><span class="num">11</span><h2>Security: HMAC-authenticated link<span class="status-pill">wrong-key rejection proven live</span></h2></div>
       <p class="lede">Real industrial/automotive micro-ROS deployments need authentication on the wire. Every earlier phase's firmware sent completely unauthenticated XRCE-DDS frames — indistinguishable from a bare, unsecured board.</p>
-      <div class="grid-2" style="margin-top:20px;">
+      <div class="grid-2">
         <div>
           <div class="col-head">Built from scratch, checked against the spec's own vectors</div>
           <ul>
@@ -928,8 +929,8 @@ data: 19793   <span class="dim"># genuinely independent counters, not a shared/d
           <p>Option A's whole value is zero-modification interop with a real agent. The authenticated hop only exists between firmware and a new <code>host/secure_gateway.c</code>, which verifies/strips it and forwards plain, standard XRCE-DDS on — the same trust-boundary pattern a real automotive gateway ECU uses.</p>
         </div>
       </div>
-      <p style="margin-top:20px;">Each frame is wrapped as <code>counter (4B) | truncated 8-byte HMAC tag | inner payload</code> — a strictly-increasing counter defeats replay; the truncated tag (an AUTOSAR-SecOC-style tradeoff) keeps overhead small. Opt-in via a <code>SECURE_LINK=1</code> build flag — default 0 keeps every earlier phase's direct-to-agent workflow untouched.</p>
-      <h3 style="margin-top:26px;">Verified live: legitimate traffic, and the actual security property</h3>
+      <p>Each frame is wrapped as <code>counter (4B) | truncated 8-byte HMAC tag | inner payload</code> — a strictly-increasing counter defeats replay; the truncated tag (an AUTOSAR-SecOC-style tradeoff) keeps overhead small. Opt-in via a <code>SECURE_LINK=1</code> build flag — default 0 keeps every earlier phase's direct-to-agent workflow untouched.</p>
+      <h3>Verified live: legitimate traffic, and the actual security property</h3>
       <pre class="mono">$ # legitimate key: same /chatter, /setpoint→/pong round trip as always, now authenticated
 $ ros2 topic pub /setpoint std_msgs/msg/Int32 "{data: 777}" --once   →   data: 777 on /pong
 
@@ -937,7 +938,7 @@ $ # gateway started with a DIFFERENT key, firmware unchanged:
 [uplink] REJECTED frame (bad tag (corrupted in transit, or wrong key)) -- dropped
 $ ros2 topic list
 /parameter_events   /rosout        <span class="dim"># zero firmware topics ever reached the graph</span></pre>
-      <p style="margin-top:12px;">Tamper and replay rejection are covered exhaustively at the unit level (7 cases in <code>test_secure_transport.c</code>) — the same "corruption testing belongs at the unit level" precedent Phase 1 already set. Confidentiality (encryption) and runtime key exchange were explicitly scoped out, stated plainly rather than silently assumed.</p>
+      <p>Tamper and replay rejection are covered exhaustively at the unit level (7 cases in <code>test_secure_transport.c</code>) — the same "corruption testing belongs at the unit level" precedent Phase 1 already set. Confidentiality (encryption) and runtime key exchange were explicitly scoped out, stated plainly rather than silently assumed.</p>
     </div>
   </section>
 
@@ -945,7 +946,7 @@ $ ros2 topic list
     <div class="wrap">
       <div class="section-head"><span class="num">12</span><h2>Fault injection test suite<span class="status-pill">systematic, automated, verified live</span></h2></div>
       <p class="lede">Earlier phases found real fault-tolerance properties as side effects of chasing other bugs. This phase turns the three fault categories a real deployment needs proof against into a real, repeatable suite — the same discipline the RTOS's own regression harness already applies to the kernel.</p>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">Link killed mid-transaction — <code>host/fault_link_kill.sh</code></div>
           <p>4 automated pass/fail assertions: baseline data flowing, firmware survives the agent being <code>SIGKILL</code>'d, a <strong>freshly-started</strong> agent against the same still-running firmware recovers automatically (the periodic re-announce from Phase 5 doing its actual job under a real kill/restart), and the agent survives the firmware being killed too. All 4 passed live.</p>
@@ -959,7 +960,7 @@ $ ros2 topic list
           <p>A task runs several genuinely healthy iterations, then deliberately corrupts its own stack canary. The existing fail-safe design (checked every context switch) halts the whole process cleanly with a <code>FATAL</code> message — not "other tasks keep running," stated precisely. The last <code>/rtos/diagnostics</code> publish before the halt was confirmed completely coherent.</p>
         </div>
       </div>
-      <pre class="mono" style="margin-top:16px;">PASS: baseline: live data flowing before any fault (data=645)
+      <pre class="mono">PASS: baseline: live data flowing before any fault (data=645)
 PASS: firmware (QEMU) survives agent being killed mid-session
 PASS: automatic recovery after agent restart, no firmware intervention (data=1202)
 PASS: agent survives firmware being killed mid-session
@@ -974,19 +975,19 @@ FATAL: stack canary corrupted for task 'faulty' (id=1) -- stack overflow</pre>
     <div class="wrap">
       <div class="section-head"><span class="num">13</span><h2>Benchmarked against real, official micro-ROS<span class="status-pill">not just this project's own numbers</span></h2></div>
       <p class="lede">Built the actual, unmodified <code>micro-ROS-demos/rclc/ping_pong</code> demo via <code>micro_ros_setup</code>'s official "host" platform target — the standard, hardware-free way to validate/benchmark real micro-ROS — and ran it through the exact same agent, transport, and port this project's own <code>bench_latency.c</code> already uses.</p>
-      <div class="stat-row" style="margin-top:20px;">
+      <div class="stat-row">
         <div class="stat"><div class="sv">0.91ms</div><div class="sl">real micro-ROS p50 (native host process)</div></div>
         <div class="stat"><div class="sv">1.17ms</div><div class="sl">real micro-ROS p95</div></div>
         <div class="stat"><div class="sv">6.50ms</div><div class="sl">this project's p50 (QEMU-emulated Cortex-M4)</div></div>
         <div class="stat"><div class="sv">12.46ms</div><div class="sl">this project's p95</div></div>
       </div>
-      <div class="notes" style="margin-top:16px;">
+      <div class="notes">
         <div class="note">
           <div class="tag">Same protocol, same agent — not the same execution environment</div>
           <p>Both are real XRCE-DDS clients speaking the identical wire protocol to the identical unmodified agent. But the real micro-ROS binary runs natively on the host CPU, while this project's numbers are a real round trip through firmware under full QEMU CPU emulation (dynamic instruction translation, a polled UART). The ~7–10x gap is best attributed to that emulation overhead, not to this project's protocol implementation being slower — stated plainly rather than picking whichever attribution flatters the result.</p>
         </div>
       </div>
-      <p style="margin-top:16px;">The real <code>ping_pong</code> demo doesn't correlate replies to a specific caller — it echoes any ping it didn't send itself. <code>host/bench_microros.py</code> exploits exactly that: publish a uniquely-tagged, timestamped <code>std_msgs/Header</code>, and the running unmodified demo echoes it straight back.</p>
+      <p>The real <code>ping_pong</code> demo doesn't correlate replies to a specific caller — it echoes any ping it didn't send itself. <code>host/bench_microros.py</code> exploits exactly that: publish a uniquely-tagged, timestamped <code>std_msgs/Header</code>, and the running unmodified demo echoes it straight back.</p>
     </div>
   </section>
 
@@ -995,7 +996,7 @@ FATAL: stack canary corrupted for task 'faulty' (id=1) -- stack overflow</pre>
       <div class="section-head"><span class="num">14</span><h2>Gazebo: real physics, controlled by this RTOS<span class="status-pill">verified live, 20s of real motion</span></h2></div>
       <p class="lede">Every earlier phase proves data flows correctly. This phase changes the question: is anything on the other end actually <em>doing</em> something? <code>rtos/arm/gazebo_demo.c</code> publishes <code>geometry_msgs/Twist</code> on a simulated vehicle's <code>cmd_vel</code>, bridged by a real, unmodified <code>ros_gz_bridge</code>.</p>
 
-      <h3 style="margin-top:26px;">A real, previously-latent CDR bug, found by testing against a real subscriber for the first time</h3>
+      <h3>A real, previously-latent CDR bug, found by testing against a real subscriber for the first time</h3>
       <p><code>xrce/src/cdr.c</code> aligned fields relative to the buffer's <em>absolute</em> start — meaning the 4-byte encapsulation header counted as already-consumed alignment. This had been the documented assumption since Phase 2, and went undetected because no message type with an 8-byte-aligned field immediately after the header had ever been live-verified before. A real RTPS reader rejected every <code>Twist</code> sample: <code>payload size of '56' bytes is larger than the history payload size of '55'</code>.</p>
       <p>Ground-truthed the fix with <code>rclpy.serialization.serialize_message()</code> rather than guessing — the header's 4 bytes are followed by <strong>zero</strong> padding in real Fast-CDR output, not 4. Fixed in the one shared place (<code>align_base</code>, reset by <code>xrce_cdr_write_header()</code>), scoped correctly so <code>session.c</code> — which never calls that function — is provably unaffected (its existing byte-exact <code>CREATE_CLIENT</code> test still passes unchanged).</p>
       <pre class="mono">geometry_msgs/Twist(linear.x=0.5, angular.z=0.4):
@@ -1006,15 +1007,15 @@ sensor_msgs/Imu(frame_id="imu_link", orientation.w=1.0):
   real rclpy:    ...00000000f03f...   (324 bytes)
   this project:  ...00000000f03f...   (324 bytes)  ← EXACT MATCH  (previously 328 -- never caught before this phase)</pre>
 
-      <h3 style="margin-top:30px;">Verified live: real, substantial motion over 20 seconds</h3>
+      <h3>Verified live: real, substantial motion over 20 seconds</h3>
       <p>Headless Gazebo (<code>gz sim -s</code>, no GUI needed), a real <code>ros_gz_bridge</code>, QEMU-booted firmware, and a real unmodified agent, all running together. The vehicle's own odometry — not a screenshot, not this project's own claim about what it sent — confirmed both axes of control were genuinely acted on:</p>
-      <div class="stat-row" style="margin-top:16px;">
+      <div class="stat-row">
         <div class="stat"><div class="sv">(0.23, 0.05)</div><div class="sl">position @ T+0s</div></div>
         <div class="stat"><div class="sv">(-0.39, 0.81)</div><div class="sl">position @ T+10s</div></div>
         <div class="stat"><div class="sv">(0.10, 0.99)</div><div class="sl">position @ T+20s</div></div>
         <div class="stat"><div class="sv">174°</div><div class="sl">orientation change from identity</div></div>
       </div>
-      <p style="margin-top:12px;">Two more real bugs found live along the way, same discipline: a <code>msg[192]</code> XML scratch buffer too small for the longer <code>cmd_vel</code> datawriter CREATE (the same bug class <code>ros2_demo.c</code>'s own header comment already documents), and a publish-pacing loop with no MMIO access running at ~4800 Hz under QEMU's uncalibrated timing — both found and fixed by testing, not assumed.</p>
+      <p>Two more real bugs found live along the way, same discipline: a <code>msg[192]</code> XML scratch buffer too small for the longer <code>cmd_vel</code> datawriter CREATE (the same bug class <code>ros2_demo.c</code>'s own header comment already documents), and a publish-pacing loop with no MMIO access running at ~4800 Hz under QEMU's uncalibrated timing — both found and fixed by testing, not assumed.</p>
     </div>
   </section>
 </div>
