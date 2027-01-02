@@ -262,3 +262,73 @@ td { vertical-align: top; border-bottom: 1px solid var(--rule); padding: 0.8rem 
 .fanin-svg { width: 100%; height: 100%; min-height: 12rem; }
 .fanin-line { fill: none; stroke: var(--rail); stroke-width: 6; vector-effect: non-scaling-stroke; }
 
+/* ---------- end of the line ---------- */
+footer { background: linear-gradient(var(--red), var(--red)) 0 0 / 100% var(--line-w) no-repeat, var(--night); color: var(--on-night); padding: 4rem 0 3rem; }
+footer :focus-visible { outline-color: var(--token); }
+footer .links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; font-weight: 700; margin-bottom: 1.5rem; }
+footer .links a { padding-block: 0.35rem; }
+footer .wrap > div:last-child { color: var(--on-night-2); max-width: 75ch; }
+
+.egg-toast { position: fixed; z-index: 20; left: 50%; bottom: 1.5rem; transform: translate(-50%, 200%); visibility: hidden; max-width: min(44rem, 100vw - 2rem); padding: 1rem 1.25rem 0.85rem; background: var(--red); color: #fff; font-weight: 700; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), visibility 400ms; }
+.egg-toast.show { transform: translate(-50%, 0); visibility: visible; }
+.egg-toast.resolved { background: var(--token); color: #111; }
+.egg-toast .t2, .egg-toast.resolved .t1 { display: none; }
+.egg-toast.resolved .t2 { display: inline; }
+
+@media (max-width: 60rem) {
+  .line-say { grid-template-columns: 5rem minmax(0, 1fr); }
+  .sim-note { grid-column: 1 / -1; }
+  .intro, .oc-body, .note, .test > div, .jump-tile { grid-template-columns: minmax(0, 1fr); }
+  .oc-body > * { grid-column: 1 !important; grid-row: auto !important; }
+  .cta-row { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); min-width: 0; }
+}
+@media (max-width: 44rem) {
+  :root { --line-w: 8px; }
+  .wrap, .topbar-inner { width: calc(100% - 2rem); }
+  .topbar-inner { gap: 1rem; }
+  .brand { font-size: 0; gap: 0; }
+  .tabbar { padding-inline: 0; }
+  .line-go { margin-left: 0; width: 100%; }
+  .line-go button { flex: 1; }
+  .seg { width: 100%; }
+  .line-bar .seg button { flex: 1; padding-inline: 0.3rem; font-size: 0.92rem; line-height: 1.15; }
+  .train text { font-size: 13px; }
+  .train .id { font-size: 18px; }
+  .main { stroke-width: 16; }
+  .rail, .section { stroke-width: 6; }
+  .say { font-size: 1.15rem; min-height: 5.2em; }
+  .track-row { grid-template-columns: 4rem 1fr; }
+  .axis { margin-left: 4rem; }
+  .intro { margin-block: 3.5rem; }
+  .pipeline-track { flex-direction: column; }
+  .pnode { padding: 0 0 1.75rem 2.75rem; background: linear-gradient(var(--red), var(--red)) 9px 0 / 8px 100% no-repeat; flex: none; }
+  .pnode-hub { background-image: linear-gradient(var(--rail), var(--rail)); }
+  .pipeline-track > :last-child { background-size: 8px 1rem; padding-bottom: 0; }
+  .pline { display: none; }
+  .overview-card { padding-left: 3.25rem; background-position: 13px 0; }
+  .overview-card::before { width: 34px; height: 34px; left: 0; border-width: 6px; }
+  .tab-panel:not(#tab-overview) { --spine: 0.75rem; }
+  .tab-panel:not(#tab-overview) section > .wrap { padding-left: 2.25rem; }
+  .runner { margin-left: calc(var(--spine) - 6px); }
+  .runner::before { width: 20px; height: 40px; border-width: 3px; }
+  .num { left: -36px; min-width: 28px; padding: 0.3rem 0 0.15rem; border-width: 3px; font-size: 0.8rem; }
+  .jt-t { order: -1; }
+  table { min-width: 0; }
+  thead, thead tr { display: block; }
+  thead tr { border-bottom: 2px solid var(--ink); padding: 0 0 0.4rem; }
+  th { display: inline-block; border: 0; padding: 0 1.5rem 0 0; }
+  tr, td { display: block; }
+  .fn { width: auto; }
+  .pc-axis span:nth-child(5) { display: none; } /* no room beside "100 ticks" */
+  tr { border-bottom: 1px solid var(--rule); padding: 0.9rem 0 0.75rem; }
+  td { border: 0; padding: 0.15rem 0; }
+  .status-pill { display: table; margin: 0.9rem 0 0; }
+  .phase { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.15rem 0.5rem; }
+  .phase .d { grid-column: 2; }
+  .grid-2, .fanin-wrap { grid-template-columns: minmax(0, 1fr); }
+  .fanin-svg { display: none; }
+  .pc-marker::after { left: 6px; font-size: 0.78rem; padding-inline: 0.25rem; }
+  .fanin-wrap { gap: 0.75rem; }
+  pre, .diagram { padding: 1rem; font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
